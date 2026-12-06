@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<!-- 告訴瀏覽器用 UTF-8 編碼，中文才不會變亂碼 -->
+<meta charset="utf-8">
+<!-- 讓手機用正確的寬度顯示網頁 -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的第一個 AR</title>
+<!-- 載入 Google 的 model-viewer 元件：負責顯示 3D 模型和 AR 按鈕 -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  /* 整頁的字型與置中 */
+  body { margin: 0; font-family: sans-serif; text-align: center; }
+  /* 3D 顯示區：寬度占滿、高度占螢幕 75%、淺灰背景 */
+  model-viewer { width: 100%; height: 75vh; background: #f2f2f2; }
+  /* AR 按鈕的樣子：放在顯示區底部中間、大字、圓角 */
+  .ar-btn { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+            padding: 14px 24px; font-size: 18px; border: 0; border-radius: 12px;
+            background: #ff5a36; color: #fff; }
+</style>
+</head>
+<body>
+  <h2>把太空人放到你的地板上</h2>
+  <!-- 操作說明：放在 3D 畫面上方，讓人一打開就看到 -->
+  <p>用手機打開：點下面灰色框<b>最底下</b>的橘色按鈕「用 AR 看」，再把鏡頭對著地板慢慢左右移動。</p>
+  <!-- 這段提示一開始隱藏；如果這台裝置不能用 AR（例如電腦），下面的程式會讓它顯示出來 -->
+  <p id="no-ar" hidden style="color:#c0392b">你現在用的裝置不能用 AR（例如電腦），所以看不到「用 AR 看」按鈕。請改用手機打開這個網址。</p>
+  <!-- model-viewer 標籤：src 是模型的位置，換成你自己的 .glb 檔名即可 -->
+  <!-- ar：開啟 AR；ar-modes：依序嘗試三種 AR 方式（Android 與 iPhone 都支援） -->
+  <!-- camera-controls：可用滑鼠／手指旋轉；auto-rotate：自動慢慢轉；shadow-intensity：影子深淺 -->
+  <model-viewer
+    src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+    alt="一個 3D 太空人模型"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    camera-controls
+    auto-rotate
+    shadow-intensity="1">
+    <!-- slot="ar-button"：告訴 model-viewer 這顆是 AR 按鈕；手機不支援 AR 時會自動隱藏 -->
+    <button slot="ar-button" class="ar-btn">用 AR 看</button>
+  </model-viewer>
+  <p>用電腦看：用滑鼠拖曳可以轉動太空人，但沒有 AR。</p>
+  <script>
+    // 找到網頁上的 model-viewer（3D 顯示區）
+    const mv = document.querySelector('model-viewer');
+    // 等 3D 模型載入完成後再檢查
+    mv.addEventListener('load', () => {
+      // canActivateAR 是 false，代表這台裝置不能用 AR，按鈕會被自動藏起來
+      if (!mv.canActivateAR) {
+        // 把上面那段紅字提示顯示出來
+        document.querySelector('#no-ar').hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>
